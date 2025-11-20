@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Async Masterclass</title>
+    <style>
+        /* --- CSS STYLES --- */
+        :root {
+            --primary: #6366f1;       /* Indigo */
+            --primary-dark: #4338ca;
+            --bg: #f8fafc;            /* Slate 50 */
+            --card-bg: #ffffff;
+            --text-main: #1e293b;     /* Slate 800 */
+            --text-muted: #64748b;    /* Slate 500 */
+            --code-bg: #1e1e1e;       /* VS Code Dark */
+            --code-text: #e2e8f0;
+            --accent-analogy: #fff7ed; /* Orange tint for analogies */
+            --border-analogy: #fdba74;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.7;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: var(--card-bg);
+            padding: 50px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 2.8rem;
+            text-align: center;
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        p.subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 50px;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            color: var(--text-main);
+            border-bottom: 3px solid #e2e8f0;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h3 { font-size: 1.2rem; margin: 20px 0 10px; color: var(--primary); }
+
+        /* Analogy Box */
+        .analogy-box {
+            background-color: var(--accent-analogy);
+            border-left: 5px solid var(--border-analogy);
+            padding: 20px;
+            border-radius: 0 8px 8px 0;
+            margin: 20px 0;
+            font-size: 1.05rem;
+        }
+        .analogy-title {
+            font-weight: bold;
+            color: #c2410c; /* Dark Orange */
+            display: block;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        /* Code Blocks */
+        .code-wrapper {
+            position: relative;
+            margin: 20px 0;
+        }
+        .code-block {
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 25px;
+            border-radius: 10px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            border: 1px solid #334155;
+        }
+
+        /* Syntax Highlighting Simulation */
+        .kwd { color: #c678dd; } /* Purple */
+        .fn { color: #61afef; }  /* Blue */
+        .str { color: #98c379; } /* Green */
+        .num { color: #d19a66; } /* Orange */
+        .cmt { color: #7f848e; font-style: italic; } /* Grey */
+
+        /* Output Box */
+        .output {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            color: #475569;
+            margin-top: -10px;
+            border-top: none;
+            border-top-left-radius: 0;
+            border-top-right-radius: 0;
+        }
+        .output strong { color: #334155; font-size: 0.8rem; text-transform: uppercase; }
+
+        /* Lists */
+        ul { padding-left: 20px; margin-bottom: 20px; }
+        li { margin-bottom: 8px; }
+
+        /* Footer Area */
+        .takeaway {
+            background: linear-gradient(135deg, #e0e7ff 0%, #f3f4f6 100%);
+            padding: 30px;
+            border-radius: 12px;
+            margin-top: 50px;
+            border: 1px solid #c7d2fe;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container { padding: 20px; }
+            h1 { font-size: 2rem; }
+            .code-block { font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>JavaScript Async Masterclass</h1>
+    <p class="subtitle">From "Callback Hell" to "Async/Await" Nirvana</p>
+
+    <h2>1. Callback Functions</h2>
+    
+    <div class="analogy-box">
+        <span class="analogy-title">🍕 The Pizza Analogy</span>
+        Imagine you order a pizza. You don't stand at the counter staring at the oven. You give the cashier your number. <br><br>
+        <strong>"When the pizza is ready, call me back."</strong><br>
+        That is a callback.
+    </div>
+
+    <p><strong>Definition:</strong> A callback is simply a function passed into another function to run <em>after</em> a task is finished.</p>
+
+    <h3>Why use them?</h3>
+    <p>JavaScript is single-threaded (it does one thing at a time). If we fetch data from a server, we don't want the whole website to freeze while waiting. We pass a callback to run <em>only when the data arrives</em>.</p>
+
+    <h3>Code Example:</h3>
+    <div class="code-wrapper">
+        <div class="code-block">
+<span class="kwd">function</span> <span class="fn">orderPizza</span>(flavor, callback) {
+    <span class="fn">console</span>.log(<span class="str">"Ordering "</span> + flavor + <span class="str">" pizza..."</span>);
+    
+    <span class="cmt">// Simulate baking time (2 seconds)</span>
+    setTimeout(() => {
+        <span class="fn">console</span>.log(<span class="str">"Pizza is ready!"</span>);
+        callback(); <span class="cmt">// Executing the callback now</span>
+    }, <span class="num">2000</span>);
+}
+
+<span class="kwd">function</span> <span class="fn">eatPizza</span>() {
+    <span class="fn">console</span>.log(<span class="str">"Yum! Eating the pizza."</span>);
+}
+
+<span class="cmt">// Passing eatPizza as an argument</span>
+orderPizza(<span class="str">"Supreme"</span>, eatPizza);
+        </div>
+        <div class="output">
+            <strong>Console Output:</strong><br>
+            Ordering Supreme pizza...<br>
+            *(waits 2 seconds)*<br>
+            Pizza is ready!<br>
+            Yum! Eating the pizza.
+        </div>
+    </div>
+
+    <h2 style="color: var(--danger);">2. Callback Hell (The Problem)</h2>
+    
+    <p>Callbacks are great for one task. But what if you need to do steps in order?</p>
+    <ol>
+        <li>Login user</li>
+        <li>Get user ID</li>
+        <li>Get user's pictures</li>
+    </ol>
+    <p>You end up nesting functions inside functions inside functions.</p>
+
+    <div class="code-wrapper">
+        <div class="code-block">
+<span class="cmt">// This shape is called the "Pyramid of Doom"</span>
+loginUser(<span class="str">"user123"</span>, (user) => {
+    getUserData(user, (data) => {
+        getPhotos(data, (photos) => {
+            getImageDetails(photos[0], (details) => {
+                <span class="fn">console</span>.log(details);
+                <span class="cmt">// This is impossible to read or debug! ❌</span>
+            });
+        });
+    });
+});
+        </div>
+    </div>
+
+    <h2 style="color: var(--success);">3. Promises (The Solution)</h2>
+
+    <div class="analogy-box">
+        <span class="analogy-title">🎫 The Ticket Analogy</span>
+        Imagine you order food at a busy restaurant. They give you a <strong>buzzer (Promise)</strong>.<br>
+        The buzzer is in a <strong>Pending</strong> state.<br>
+        1. If food is ready -> <strong>Resolved</strong> (Success).<br>
+        2. If they run out of food -> <strong>Rejected</strong> (Error).
+    </div>
+
+    <p>A Promise is an object that returns a value in the future. We use <code>.then()</code> for success and <code>.catch()</code> for errors.</p>
+
+    <h3>Refactoring with Promises:</h3>
+    <div class="code-wrapper">
+        <div class="code-block">
+<span class="kwd">const</span> <span class="fn">getPizza</span> = <span class="kwd">new</span> <span class="fn">Promise</span>((resolve, reject) => {
+    <span class="kwd">let</span> isShopOpen = <span class="kwd">true</span>;
+
+    <span class="kwd">if</span> (isShopOpen) {
+        resolve(<span class="str">"Pizza delivered! 🍕"</span>);
+    } <span class="kwd">else</span> {
+        reject(<span class="str">"Shop is closed. ❌"</span>);
+    }
+});
+
+getPizza
+    .then(result => <span class="fn">console</span>.log(result)) <span class="cmt">// Runs if resolved</span>
+    .catch(error => <span class="fn">console</span>.log(error)); <span class="cmt">// Runs if rejected</span>
+        </div>
+    </div>
+
+    <h2>4. Promise Chaining</h2>
+    <p>To solve "Callback Hell", we can chain promises linearly. Instead of nesting inside, we return a new promise and chain <code>.then()</code>.</p>
+
+    <div class="code-wrapper">
+        <div class="code-block">
+loginUser()
+    .then(user => getUserData(user))
+    .then(data => getPhotos(data))
+    .then(photos => <span class="fn">console</span>.log(photos))
+    .catch(err => <span class="fn">console</span>.log(<span class="str">"Something went wrong!"</span>));
+<span class="cmt">// Look how flat and readable this is! ✅</span>
+        </div>
+    </div>
+
+    <h2 style="color: var(--primary);">5. Async / Await (Modern Syntax)</h2>
+
+    <div class="analogy-box">
+        <span class="analogy-title">⏸ The "Pause" Button</span>
+        Async/Await lets us write asynchronous code as if it were normal (synchronous) code. <br>
+        The keyword <code>await</code> literally tells JavaScript: <strong>"Pause execution on this line until the Promise is resolved."</strong>
+    </div>
+
+    <h3>The Ultimate Example:</h3>
+    <div class="code-wrapper">
+        <div class="code-block">
+<span class="cmt">// 1. Must mark function as 'async'</span>
+<span class="kwd">async function</span> <span class="fn">startProcess</span>() {
+    <span class="kwd">try</span> {
+        <span class="fn">console</span>.log(<span class="str">"Process started..."</span>);
+
+        <span class="cmt">// 2. 'await' pauses here until loginUser finishes</span>
+        <span class="kwd">let</span> user = <span class="kwd">await</span> loginUser(); 
+        
+        <span class="cmt">// 3. This line won't run until previous line is done</span>
+        <span class="kwd">let</span> data = <span class="kwd">await</span> getUserData(user);
+        
+        <span class="fn">console</span>.log(<span class="str">"Final Data: "</span>, data);
+    
+    } <span class="kwd">catch</span> (error) {
+        <span class="cmt">// Handles any errors from above steps</span>
+        <span class="fn">console</span>.log(<span class="str">"Error caught:"</span>, error);
+    }
+}
+
+startProcess();
+        </div>
+    </div>
+
+    <div class="takeaway">
+        <h2 style="margin-top: 0; font-size: 1.5rem;">🚀 Summary Cheat Sheet</h2>
+        <ul>
+            <li><strong>Callback:</strong> Passing a function to run later. <em>(Old school, risky nesting)</em></li>
+            <li><strong>Promise:</strong> An object representing future success or failure. <em>(Better)</em></li>
+            <li><strong>.then():</strong> The handler used when a promise succeeds.</li>
+            <li><strong>Async/Await:</strong> "Syntactic Sugar" that makes promises look like synchronous code. <em>(Best / Modern)</em></li>
+        </ul>
+    </div>
+
+</div>
+
+</body>
+</html>
